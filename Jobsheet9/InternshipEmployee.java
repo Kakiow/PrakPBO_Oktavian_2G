@@ -19,7 +19,7 @@ public class InternshipEmployee extends Employee {
     @Override 
     public String getEmployeeInfo() {
         String info = super.getEmployeeInfo() + "\n";
-        info += "Registeres as internship employhee for " + length + " month/s\n";
+        info += "Registered as internship employee for " + length + " month/s\n";
         return info;
     }
 }
