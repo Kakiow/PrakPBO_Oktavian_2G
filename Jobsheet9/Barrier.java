@@ -11,7 +11,7 @@ public class Barrier implements Destroyable {
         this.strength = strength;
     }
 
-    public int getStrength() {
+    public int getStrength(){
         return strength;
     }
 
