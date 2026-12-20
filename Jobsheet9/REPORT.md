@@ -151,178 +151,209 @@ Karena InternshipEmployee tidak melakukan implements ke interface Payable
 4. Pada Owner, untuk apa sintaks p instanceof ElectricityBill diperlukan?
 Jawab:
 Untuk memeriksa apakah objek yang ditunjuk p adalah objek ElectricityBill
+5. Pada Owner, untuk apa casting (ElectricityBill) p diperlukan? Mengapa objek p bertipe
+Payable harus di-cast ke eb bertipe ElectricityBill? Petunjuk: method apa yang dikenal
+oleh tipe Payable?
+Jawab:
+Untuk mengubah tipe referensi dari Payable ke ElectricityBill supaya method khusus punya ElectricityBill bisa di akses
 
 
 ## Tugas 1
 ```
+package Jobsheet9;
+
+public interface Destroyable {
+    public abstract void destroyed();
+}
 
 ```
 ```
+package Jobsheet9;
+
+public abstract class Zombie implements Destroyable {
+    protected int health;
+    protected int level;
+
+    public Zombie(int health, int level) {
+        this.health = health;
+        this.level = level;
+    }
+
+    public abstract void heal();
+    public abstract void destroyed();
+
+    public String getZombieInfo() {
+        return "Health = " + health + " " + "Level = " + level + " ";
+    }
+}
 
 ```
 ```
+package Jobsheet9;
+
+public class WalkingZombie extends Zombie {
+    public WalkingZombie(int health, int level) {
+        super(health, level);
+    }
+
+    @Override
+    public void heal() {
+        switch (level) {
+            case 1:
+                health += health * 10 / 100;
+                break;
+            case 2:
+                health += health * 30 / 100;
+                break;
+            case 3:
+                health += health * 40 / 100;
+                break;
+        }
+        health = Math.min(health, 100);
+    }
+
+    @Override
+    public void destroyed() {
+        health -= health * 20 / 100;
+    }
+
+    @Override
+    public String getZombieInfo() {
+        return "Walking Zombie Data =  " + super.getZombieInfo();
+    }
+}
 
 ```
 ```
+package Jobsheet9;
+
+public class JumpingZombie extends Zombie {
+    public JumpingZombie(int health, int level) {
+        super(health, level);
+    }
+
+    @Override
+    public void heal() {
+        switch (level) {
+            case 1:
+                health += health * 30 / 100;
+                break;
+            case 2:
+                health += health * 40 / 100;
+                break;
+            case 3:
+                health += health * 50 / 100;
+                break;
+        }
+        health = Math.min(health, 100);
+    }
+
+    @Override
+    public void destroyed() {
+        health -= health * 10 / 100;
+    }
+
+    @Override
+    public String getZombieInfo() {
+        return "Jumping Zombie Data = " + super.getZombieInfo();
+    }
+}
 
 ```
 ```
+package Jobsheet9;
 
+public class Barrier implements Destroyable {
+    private int strength;
+
+    public Barrier(int strength) {
+        this.strength = strength;
+    }
+
+    public void setStrength(int strength) {
+        this.strength = strength;
+    }
+
+    public int getStrength(){
+        return strength;
+    }
+
+    @Override
+    public void destroyed() {
+        strength = strength * 9 / 10;
+    }
+
+    public String getBarrierInfo() {
+        return "Barrier strength = " + strength;
+    }
+}
+
+```
+```
+package Jobsheet9;
+
+public class Plant {
+    public void doDestroy(Destroyable d) {
+        d.destroyed();
+    }
+}
+
+```
+
+```
+Walking Zombie Data =  Health = 100 Level = 1 
+Jumping Zombie Data = Health = 100 Level = 2 
+Barrier strength = 100
+----------------------
+Walking Zombie Data =  Health = 42 Level = 1 
+Jumping Zombie Data = Health = 66 Level = 2 
+Barrier strength = 64
 ```
 
 ## Tugas 2
 ```
-package Jobsheet6;
+package Jobsheet9;
 
-public class Televisi {
-    public String merek;
-    public int jumlahChannel;
-    private int channelAktif;
+public class MainTugas2 {
+    public static void main(String[] args) {
+        WalkingZombie wz = new WalkingZombie(100, 1);
+        JumpingZombie jz = new JumpingZombie(100, 2);
+        Barrier b = new Barrier(100);
+        Plant p = new Plant();
+        Destroyable[] d = {wz, jz, b};
 
-    public Televisi(String merek, int jumlahChannel) {
-        this.merek = merek;
-        this.jumlahChannel = jumlahChannel;
-        this.channelAktif = 1;
-    }
+        for (int i = 0; i < 4; i++) {
+            for (Destroyable destroyable : d) {
+                p.doDestroy(destroyable);
+            }
+        }
 
-    public void pindahChannel(int channel) {
-        if (channel >= 1 && channel <= jumlahChannel) {
-            this.channelAktif = channel;
+        for (Destroyable destroyable : d) {
+            if (destroyable instanceof Zombie) {
+                Zombie z = (Zombie) destroyable;
+                z.heal();
+                System.out.println(z.getZombieInfo());
+            } else if (destroyable instanceof Barrier) {
+                Barrier barrier = (Barrier) destroyable;
+                System.out.println(barrier.getBarrierInfo());
+            }
         }
     }
-
-    public int getChannelAktif() {
-        return channelAktif;
-    }
 }
+
 ```
 ```
-package Jobsheet6;
-
-public class TelevisiModern extends Televisi {
-    private String modeTampilan;
-    private String dvd;
-
-    public TelevisiModern(String merek, int jumlahChannel) {
-        super(merek, jumlahChannel);
-        this.dvd = "kosong";
-    }
-
-    public void gantiModusTampilan(String mode) {
-        this.modeTampilan = mode;
-    }
-
-    public void masukkanDVD(String judul) {
-        this.dvd = judul;
-    }
-
-    public void mainkanDVD() {
-        System.out.println("Sedang memainkan DVD: " + dvd);
-    }
-}
-```
-```
-Channel aktif: 1
-Channel aktif sekarang: 20
-Sedang memainkan DVD: kosong
-Sedang memainkan DVD: The Matrix
+Walking Zombie Data =  Health = 46 Level = 1 
+Jumping Zombie Data = Health = 92 Level = 2 
+Barrier strength = 64
 ```
 
 ## Tugas 3
-```
-package Jobsheet6;
-
-public class Character {
-    protected String name;
-    protected int level;
-    protected int health;
-
-    public Character(String name, int level, int health) {
-        this.name = name;
-        this.level = level;
-        this.health = health;
-    }
-
-    public void attack(Character target) {
-        target.health -= 10;
-    }
-
-    public void showStatus() {
-        System.out.println("Name: " + name + "Level: " + level + "Health: " + health);
-    }
-}
-```
-```
-package Jobsheet6;
-
-public class Angel extends Character {
-    protected int potion;
-
-    public Angel(String name, int level, int health, int potion) {
-        super(name, level, health);
-        this.potion = potion;
-    }
-
-    public void cure(Character target) {
-        target.health = 100;
-        this.potion -= 1;
-    }
-}
-```
-```
-package Jobsheet6;
-
-public class Human extends Character {
-    protected int strength;
-
-    public Human(String name, int level, int health, int strength) {
-        super(name, level, health);
-        this.strength = strength;
-    }
-
-    public void specialAttack(Character target) {
-        target.health -= (10 + strength);
-    }
-}
-```
-```
-package Jobsheet6;
-
-public class Wizard extends Character {
-    protected int spell;
-
-    public Wizard(String name, int level, int health, int spell) {
-        super(name, level, health);
-        this.spell = spell;
-    }
-
-    public void magic(Character target) {
-        target.health -= 50;
-        this.spell -= 1;
-    }
-}
-```
-```
-Begin game...
-Name: EstherLevel: 10Health: 100
-Name: JackalLevel: 13Health: 100
-Name: QuistisLevel: 20Health: 100
-Jackal special attack to quistis, quistis cast magic to jackal,
-esther cure jackal, quistis attack esther...
-Name: EstherLevel: 10Health: 90
-Name: JackalLevel: 13Health: 100
-Name: QuistisLevel: 20Health: 83
-```
-
-## Tugas 4
-1. Jelaskan dengan bahasa Anda sendiri perbedaan hubungan is-a (inheritance) dan has-a
-(aggregation/composition), lalu beri satu contoh masing-masing dari jobsheet ini.
-Jawab:
-Is-a adalah sebuah hubungan dimana ada sebuah class untuk bentuk umum dan ada class untuk bentuk khusus
-contoh nya adalah class televisimodern dan class televisi, hubungan has-a adalah sebuah hubungan dimana
-sebuah class menjadi atribut dari class lain contoh nya adalah class daftarGaji dan class pegawai
-2. Ringkas aturan pewarisan untuk tiga hal berikut dalam 3–5 kalimat: member private,
-member protected, dan konstruktor.
-Jawab:
-Member private hanya bisa di akses dari class nya sendiri, member protected bisa di akses class nya sendiri
-dari package yang sama atau subclass nya, konstruktor superclass akan di jalankan dulu daripada konstruktor subclass
+1. Prediksi berhasil karena WalkingZombie adalah subclass dari Zombie
+2. Prediksi berhasil karena objek yang ditunjuk z adalah WalkingZombie
+3. Prediksi gagal karena tipe referensi dari d adalah destroyable bukan zombie
+4. Prediksi berhasil karena dilakukan casting
+5. Prediksi gagal karena Zombie adalah abstract class dan tidak bisa dibuat objek
+6. Prediksi gagal karena Plant tidak implements ke interface destroyable
+7. Prediksi berhasil karena JumpingZombie adalah subclass dari Zombie
+8. Prediksi gagal karena objek sebenarnya adalah JumpingZombie bukan WalkingZombie
