@@ -17,7 +17,7 @@ public class Gorilla extends Binatang implements IKarnivora, IHerbivora {
     }
 
     @Override
-    public void displayBinatang() {
+    public void displayBinatang(){
         super.displayBinatang();
     }
 
