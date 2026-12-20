@@ -6,7 +6,7 @@ public class Sarjana extends Mahasiswa implements ICumlaude {
     }
 
     @Override 
-    public void lulus() {
+     void lulus() {
         System.out.println("Aku sudah menyelesaikan SKRIPSI");
     }
 
