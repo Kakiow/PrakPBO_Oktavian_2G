@@ -155,91 +155,19 @@ Untuk memeriksa apakah objek yang ditunjuk p adalah objek ElectricityBill
 
 ## Tugas 1
 ```
-package Jobsheet6;
 
-public class DaftarGaji {
-    private Pegawai[] listPegawai;
-    private int jumlah;
-
-    public DaftarGaji(int kapasitas) {
-        this.listPegawai = new Pegawai[kapasitas];
-        this.jumlah = 0;
-    }
-
-    public void addPegawai(Pegawai p) {
-       listPegawai[jumlah] = p;
-       jumlah++;
-    }
-
-    public void printSemuaGaji() {
-        for (int i = 0; i < jumlah; i++) {
-            System.out.println(listPegawai[i].getNama() + ":" + listPegawai[i].getGaji());
-        }
-    }
-}
 ```
 ```
-package Jobsheet6;
 
-public class Pegawai {
-    protected String nip;
-    protected String nama;
-    protected String alamat;
-
-    public Pegawai(String nip, String nama, String alamat) {
-        this.nip = nip;
-        this.nama = nama;
-        this.alamat = alamat; 
-    }
-
-    public String getNama() {
-        return nama;
-    }
-
-    public int getGaji() {
-        return 1500000;
-    }
-}
 ```
 ```
-package Jobsheet6;
 
-public class Dosen extends Pegawai {
-    protected int jumlahSKS;
-    protected static final int TARIF_SKS = 100000;
-    
-    public Dosen(String nip, String nama, String alamat) {
-        super(nip, nama, alamat);
-    }
-
-    public void setSKS(int jumlahSKS) {
-        this.jumlahSKS = jumlahSKS;
-    }
-
-    @Override 
-    public int getGaji() {
-        return super.getGaji() + (jumlahSKS * TARIF_SKS);
-    }
-}
 ```
 ```
-package Jobsheet6;
 
-public class MainTugas1 {
-    public static void main(String[] args) {
-        Pegawai pegawai = new Pegawai("01", "Budi", "test");
-        Dosen dosen = new Dosen("02", "Siti", "test2");
-        dosen.setSKS(12);
-        DaftarGaji gaji = new DaftarGaji(10);
-        gaji.addPegawai(pegawai);
-        gaji.addPegawai(dosen);
-        gaji.printSemuaGaji();
-    } 
-}
 ```
 ```
-Budi:1500000
-Siti:2700000
+
 ```
 
 ## Tugas 2
