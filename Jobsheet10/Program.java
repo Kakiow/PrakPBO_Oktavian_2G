@@ -13,5 +13,7 @@ public class Program {
 
         ani.ajakPeliharaanJalanJalan();
         budi.ajakPeliharaanJalanJalan();
+
+        Hewan hewan = new Hewan();
     }
 }
