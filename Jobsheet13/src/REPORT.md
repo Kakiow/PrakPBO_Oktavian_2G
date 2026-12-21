@@ -9,7 +9,7 @@
 
 ## Percobaan
 
-![Percobaan](build/classes/foto/ss1.png)
+![Percobaan](../build/classes/foto/ss1.png)
 
 
 ## Tugas 
@@ -208,4 +208,4 @@ public class Buku {
 
 
 ```
-![Tugas](build/classes/foto/ss2.png)
+![Tugas](../build/classes/foto/ss2.png)
