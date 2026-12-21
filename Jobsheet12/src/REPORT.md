@@ -5,7 +5,7 @@
 | Kelas | TI - 2G |
 | Repository | [link] (https://github.com/Kakiow/PrakPBO_Oktavian_2G.git) |
 
-# Labs #11 SOLID Principle dan Collections
+# Labs #12 GUI dan Event Handling dengan Java Swing
 
 ## Percobaan 1
 
