@@ -1,22 +1,22 @@
 package Backend;
 
 import java.util.ArrayList;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
 
 public class Buku {
-    private static final ArrayList<Buku> DATA = new ArrayList<>();
-    private static int nextId = 1;
-
-    static {
-        new Buku(new Kategori().getById(1), "Timun Mas", "Elex Media", "Bang Supit").save();
-        new Buku(new Kategori().getById(2), "Aljabar Linier", "Springer", "Alex Baldwin").save();
-        new Buku(new Kategori().getById(1), "Bintang Terang", "Erlangga", "Mat Sewoot").save();
-    }
-
     private int idbuku;
     private Kategori kategori = new Kategori();
     private String judul;
     private String penerbit;
     private String penulis;
+    
+    private static final String SELECT = "SELECT b.idbuku, b.judul, b.penerbit, b.penulis, "
+    + "k.idkategori, k.nama, k.keterangan "
+    + "FROM buku b JOIN kategori k ON b.idkategori = k.idkategori ";
 
     public Buku() {
     }
@@ -67,60 +67,125 @@ public class Buku {
     public void setPenulis(String penulis) {
         this.penulis = penulis;
     }
-
-    // Salinan buku; kategori dibaca ulang dari Kategori (setara JOIN pada database).
-    private Buku copy() {
-        Buku b = new Buku(new Kategori().getById(kategori.getIdkategori()),
-                judul, penerbit, penulis);
-        b.idbuku = idbuku;
+    
+    private static Buku fromRow(ResultSet rs) throws SQLException {
+        Kategori k = new Kategori(rs.getString("nama"), rs.getString("keterangan"));
+        k.setIdkategori(rs.getInt("idkategori"));
+        Buku b = new Buku(k, rs.getString("judul"), rs.getString("penerbit"), rs.getString("penulis"));
+        b.idbuku = rs.getInt("idbuku");
         return b;
     }
 
     public Buku getById(int id) {
-        for (Buku b : DATA) {
-            if (b.idbuku == id) {
-                return b.copy();
+        String sql = SELECT + "WHERE b.idbuku = ?";
+
+        try (Connection con = DBHelper.getConnection();
+         PreparedStatement ps = con.prepareStatement(sql)) {
+
+        ps.setInt(1, id);
+
+        try (ResultSet rs = ps.executeQuery()) {
+            if (rs.next()) {
+                return fromRow(rs);
             }
         }
-        return new Buku();
+
+    } catch (SQLException e) {
+        throw new RuntimeException("Gagal mengambil buku", e);
+    }
+
+    return new Buku();
     }
 
     public ArrayList<Buku> getAll() {
-        ArrayList<Buku> list = new ArrayList<>();
-        for (Buku b : DATA) {
-            list.add(b.copy());
-        }
-        return list;
+        String sql = SELECT + "ORDER BY b.idbuku";
+        return query(sql);
     }
 
     public ArrayList<Buku> search(String keyword) {
-        String key = keyword.toLowerCase();
-        ArrayList<Buku> list = new ArrayList<>();
-        for (Buku b : DATA) {
-            if (b.judul.toLowerCase().contains(key)
-                    || b.penerbit.toLowerCase().contains(key)
-                    || b.penulis.toLowerCase().contains(key)) {
-                list.add(b.copy());
+        String sql = SELECT + "WHERE b.judul LIKE ? " + "OR b.penerbit LIKE ? " + "OR b.penulis LIKE ? " + "ORDER BY b.idbuku";
+        String like = "%" + keyword + "%";
+        return query(sql, like, like ,like);
+    }
+    
+    public ArrayList<Buku> query(String sql, String... params) {
+       ArrayList<Buku> list = new ArrayList<>();
+
+        try (Connection con = DBHelper.getConnection();
+         PreparedStatement ps = con.prepareStatement(sql)) {
+
+        for (int i = 0; i < params.length; i++) {
+            ps.setString(i + 1, params[i]);
+        }
+
+        try (ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                list.add(fromRow(rs));
             }
         }
-        return list;
+
+    } catch (SQLException e) {
+        throw new RuntimeException("Gagal mengambil buku", e);
+    }
+    return list; 
     }
 
     public void save() {
         if (idbuku == 0) {
-            idbuku = nextId++;
-            DATA.add(copy());
-            return;
-        }
-        for (int i = 0; i < DATA.size(); i++) {
-            if (DATA.get(i).idbuku == idbuku) {
-                DATA.set(i, copy());
-                return;
+        String sql = "INSERT INTO buku (idkategori, judul, penerbit, penulis) "
+                + "VALUES (?, ?, ?, ?)";
+
+        try (Connection con = DBHelper.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql,
+                     Statement.RETURN_GENERATED_KEYS)) {
+
+            ps.setInt(1, kategori.getIdkategori());
+            ps.setString(2, judul);
+            ps.setString(3, penerbit);
+            ps.setString(4, penulis);
+            ps.executeUpdate();
+
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                if (keys.next()) {
+                    idbuku = keys.getInt(1);
+                }
             }
+
+        } catch (SQLException e) {
+            throw new RuntimeException("Gagal menyimpan buku", e);
+        }
+
+        } else {
+        String sql = "UPDATE buku SET idkategori = ?, judul = ?, "
+                + "penerbit = ?, penulis = ? WHERE idbuku = ?";
+
+        try (Connection con = DBHelper.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, kategori.getIdkategori());
+            ps.setString(2, judul);
+            ps.setString(3, penerbit);
+            ps.setString(4, penulis);
+            ps.setInt(5, idbuku);
+            ps.executeUpdate();
+
+        } catch (SQLException e) {
+            throw new RuntimeException("Gagal memperbarui buku", e);
+        }
         }
     }
 
     public void delete() {
-        DATA.removeIf(b -> b.idbuku == idbuku);
+        String sql = "DELETE FROM buku WHERE idbuku = ?";
+
+        try (Connection con = DBHelper.getConnection();
+         PreparedStatement ps = con.prepareStatement(sql)) {
+
+        ps.setInt(1, idbuku);
+        ps.executeUpdate();
+
+    } catch (SQLException e) {
+        throw new RuntimeException("Gagal menghapus buku", e);
+    }
     }
 }
