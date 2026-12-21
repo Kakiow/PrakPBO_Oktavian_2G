@@ -29,7 +29,7 @@ public class FrmBuku extends javax.swing.JFrame {
         kosongkanForm();
     }
     
-    public void kosongkanForm() {
+    public void kosongkanForm(){
         txtIdBuku.setText("0");
         txtJudul.setText("");
         txtPenerbit.setText("");
