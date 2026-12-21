@@ -23,7 +23,7 @@ Timun Mas - Novel
 ![Percobaan 2](image/ss1.png)
 
 
-## Tugas 1
+## Tugas 
 ```
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
